@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeeWork · 企业级多租户 AI 智能体平台</title>
+<meta name="description" content="BeeWork 是面向企业的多租户 AI 智能体平台：在同一控制台创建智能体与流程、挂载知识库与能力、完成安全与术语编排，经审批发布到网站、H5 与开放 API，并通过 AI 员工门户让全员使用。">
+<meta name="theme-color" content="#142e2b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BeeWork · 企业级多租户 AI 智能体平台">
+<meta property="og:description" content="构建智能体、编排治理、审批发布、运营追踪，一套平台完成企业 AI 能力的全生命周期。">
+<meta property="og:site_name" content="BeeWork">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2.5 35.5 11.5v17L20 37.5 4.5 28.5v-17Z' fill='%23183b35'/%3E%3Cpath d='M20 12.6 25.6 15.8v6.4L20 25.4 14.4 22.2v-6.4Z' fill='%23e7ad50'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --forest: #183b35;
+    --forest-deep: #142e2b;
+    --forest-soft: #1f4d44;
+    --mint: #dceee5;
+    --mint-soft: #f2f8f4;
+    --pollen: #e7ad50;
+    --pollen-soft: #f7d99f;
+    --pollen-pale: #fbf3e5;
+    --violet: #8177bd;
+    --ink: #203130;
+    --ink-soft: #4c5d58;
+    --muted: #77877f;
+    --line: #e4e9e4;
+    --line-strong: #d3ddd5;
+    --bg: #fbfcfa;
+    --card: #ffffff;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --shadow-card: 0 1px 2px rgba(24, 59, 53, .05), 0 2px 8px rgba(24, 59, 53, .04);
+    --shadow-lift: 0 18px 50px rgba(20, 46, 43, .14);
+    --max: 1160px;
+    --font: "Avenir Next", Avenir, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { margin: 0; line-height: 1.22; letter-spacing: -.02em; font-weight: 600; }
+  p { margin: 0; }
+  a { color: inherit; }
+  img, svg { display: block; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  button { font-family: inherit; }
+  section[id] { scroll-margin-top: 88px; }
+
+  ::selection { background: var(--pollen); color: #2b2415; }
+
+  .skip-link {
+    position: absolute; left: 16px; top: -60px; z-index: 100;
+    background: var(--forest); color: #fff; padding: 10px 16px;
+    border-radius: var(--radius-md); font-size: 14px; text-decoration: none;
+    transition: top .2s ease;
+  }
+  .skip-link:focus { top: 12px; }
+
+  :focus-visible { outline: 2px solid var(--pollen); outline-offset: 3px; border-radius: 4px; }
+
+  .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Nav ---------- */
+  .site-nav {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(251, 252, 250, .84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+  }
+  .site-nav.scrolled {
+    background: rgba(251, 252, 250, .95);
+    border-bottom-color: var(--line);
+    box-shadow: 0 8px 24px rgba(20, 46, 43, .05);
+  }
+  .nav-inner {
+    max-width: var(--max); margin: 0 auto; padding: 13px 24px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 19px; font-weight: 600; letter-spacing: -.02em;
+    color: var(--forest); text-decoration: none; white-space: nowrap;
+  }
+  .brand svg { width: 30px; height: 30px; }
+  .nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; }
+  .nav-links a {
+    position: relative; font-size: 14px; color: var(--ink-soft);
+    text-decoration: none; padding: 6px 0; transition: color .2s ease;
+  }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 1.5px; background: var(--forest); transform: scaleX(0);
+    transform-origin: left; transition: transform .25s ease;
+  }
+  .nav-links a:hover { color: var(--forest); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 2px; flex: none;
+    padding: 3px; background: #fff;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+  }
+  .lang-btn {
+    border: 0; background: transparent; color: var(--ink-soft);
+    font-size: 12px; font-weight: 600; line-height: 1;
+    height: 26px; min-width: 30px; padding: 0 8px;
+    border-radius: 999px; cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .lang-btn:hover { color: var(--forest); }
+  .lang-btn[aria-pressed="true"] { background: var(--forest); color: #fff; }
+  .menu-toggle {
+    display: none; width: 38px; height: 38px; border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md); background: #fff; cursor: pointer;
+    align-items: center; justify-content: center; padding: 0;
+  }
+  .menu-toggle span { position: relative; display: block; width: 16px; height: 1.6px; background: var(--forest); transition: transform .2s, opacity .2s; }
+  .menu-toggle span::before, .menu-toggle span::after {
+    content: ""; position: absolute; left: 0; width: 16px; height: 1.6px; background: var(--forest);
+    transition: transform .2s;
+  }
+  .menu-toggle span::before { top: -5px; }
+  .menu-toggle span::after { top: 5px; }
+  .menu-toggle[aria-expanded="true"] span { background: transparent; }
+  .menu-toggle[aria-expanded="true"] span::before { transform: translateY(5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span::after { transform: translateY(-5px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none; border-top: 1px solid var(--line);
+    background: var(--bg); padding: 8px 24px 18px;
+  }
+  .mobile-menu.open { display: block; }
+  .mobile-menu a {
+    display: block; padding: 11px 2px; font-size: 15px; color: var(--ink-soft);
+    text-decoration: none; border-bottom: 1px solid var(--line);
+  }
+  .mobile-menu a:last-child { border-bottom: 0; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 46px; padding: 0 22px; border-radius: 10px;
+    font-size: 14.5px; font-weight: 600; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--pollen); color: #2b2415; }
+  .btn-primary:hover { background: #f0bd66; box-shadow: 0 10px 22px rgba(231, 173, 80, .28); }
+  .btn-dark { background: var(--forest); color: #fff; }
+  .btn-dark:hover { background: var(--forest-soft); box-shadow: 0 10px 22px rgba(20, 46, 43, .2); }
+  .btn-ghost-light { background: rgba(255, 255, 255, .04); color: #fff; border-color: rgba(255, 255, 255, .3); }
+  .btn-ghost-light:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .55); }
+  .btn-outline { background: #fff; color: var(--forest); border-color: var(--line-strong); }
+  .btn-outline:hover { border-color: var(--forest); }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13.5px; border-radius: var(--radius-md); }
+  .btn svg { width: 17px; height: 17px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 82% -12%, rgba(231, 173, 80, .16), transparent 62%),
+      radial-gradient(760px 500px at -6% 108%, rgba(129, 119, 189, .15), transparent 60%),
+      var(--forest-deep);
+    color: #fff;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 78%);
+  }
+  .hero-grid {
+    position: relative; display: grid; grid-template-columns: 1.02fr .98fr;
+    gap: 56px; align-items: center; padding: 84px 0 88px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--pollen-soft);
+    border: 1px solid rgba(231, 173, 80, .35);
+    background: rgba(231, 173, 80, .08);
+    border-radius: 999px; padding: 6px 13px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pollen); box-shadow: 0 0 0 3px rgba(231, 173, 80, .18); }
+  .hero h1 {
+    margin: 22px 0 20px;
+    font-size: clamp(38px, 4.6vw, 62px);
+    line-height: 1.1; font-weight: 600; letter-spacing: -.03em;
+  }
+  .hero h1 .accent {
+    background: linear-gradient(96deg, #dff2e7 8%, #f2cf8c 58%, #e7ad50 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .hero-lede {
+    font-size: 17px; line-height: 1.75; color: rgba(255, 255, 255, .72);
+    max-width: 540px;
+  }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .hero-tags span {
+    font-size: 12.5px; color: rgba(255, 255, 255, .66);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .hero-note { margin-top: 22px; font-size: 12.5px; color: rgba(255, 255, 255, .45); }
+
+  /* ---------- Console mock ---------- */
+  .console-wrap { position: relative; }
+  .console {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: #f7faf7; color: var(--ink);
+    border: 1px solid rgba(255, 255, 255, .28);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, .42), 0 2px 0 rgba(255, 255, 255, .12) inset;
+    transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
+    transition: transform .6s ease;
+  }
+  .console-wrap:hover .console { transform: perspective(1400px) rotateY(-1deg) rotateX(0deg); }
+  .console-top {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: #edf3ee; border-bottom: 1px solid #dfe7e0;
+  }
+  .console-dots { display: flex; gap: 5px; }
+  .console-dots i { width: 8px; height: 8px; border-radius: 50%; background: #cdd9d1; }
+  .console-dots i:first-child { background: #e7ad50; }
+  .console-url {
+    flex: 1; text-align: center; font-size: 10px; color: #7c8c86;
+    background: #fff; border: 1px solid #e2eae3; border-radius: 999px; padding: 4px 10px;
+  }
+  .console-body { display: grid; grid-template-columns: 116px 1fr; min-height: 356px; }
+  .console-side { background: #fbfdfb; border-right: 1px solid #e6ede7; padding: 12px 8px; }
+  .side-brand { display: flex; align-items: center; gap: 6px; padding: 2px 6px 12px; font-size: 11px; font-weight: 700; color: var(--forest); }
+  .side-brand i { width: 14px; height: 14px; border-radius: 4px; background: var(--forest); position: relative; }
+  .side-brand i::after { content: ""; position: absolute; inset: 4px; background: var(--pollen); border-radius: 1.5px; }
+  .side-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10px; color: #63736e; padding: 6px 7px; border-radius: 6px; margin-bottom: 2px;
+  }
+  .side-item .sq { width: 10px; height: 10px; border-radius: 3px; background: #dfe8e2; }
+  .side-item.active { background: var(--mint); color: var(--forest); font-weight: 600; }
+  .side-item.active .sq { background: var(--forest); }
+  .console-main { padding: 14px; background: #fff; min-width: 0; }
+  .console-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+  .console-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .mini-btn { background: var(--forest); color: #fff; border-radius: 6px; padding: 4px 9px; font-size: 9px; font-weight: 600; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .stat { border: 1px solid #e8efe9; border-radius: 8px; padding: 8px 8px 7px; background: #fcfefc; }
+  .stat b { display: block; font-size: 16px; letter-spacing: -.02em; color: var(--forest); }
+  .stat span { font-size: 8.5px; color: #84938e; }
+  .agent-list { border: 1px solid #e8efe9; border-radius: 8px; overflow: hidden; }
+  .agent-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid #eef3ef; }
+  .agent-row:last-child { border-bottom: 0; }
+  .agent-ico {
+    width: 21px; height: 21px; border-radius: 6px; flex: none;
+    background: var(--mint); color: var(--forest);
+    display: grid; place-items: center; font-size: 9px; font-weight: 700;
+  }
+  .agent-row:nth-child(2) .agent-ico { background: var(--pollen-soft); color: #7a5316; }
+  .agent-row:nth-child(3) .agent-ico { background: #e8e5f6; color: #5b528f; }
+  .agent-name { font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-sub { font-size: 8.5px; color: #84938e; }
+  .pill { margin-left: auto; font-size: 8px; padding: 2px 6px; border-radius: 999px; background: #e8f4ec; color: #2c6b4f; font-weight: 600; white-space: nowrap; }
+  .pill.warn { background: var(--pollen-soft); color: #8a5c14; }
+  .pipeline { display: flex; align-items: center; gap: 4px; margin-top: 11px; }
+  .node {
+    font-size: 8px; padding: 3.5px 5px; border-radius: 5px; white-space: nowrap;
+    background: #f1f6f2; color: #63736e; border: 1px dashed #cfdcd4;
+  }
+  .node.done { background: var(--forest); color: #fff; border: 1px solid var(--forest); }
+  .node.current { border: 1px solid var(--pollen); color: #8a5c14; background: #fdf4e4; }
+  .arrow { flex: 1; height: 1px; background: #cfdcd4; position: relative; min-width: 6px; }
+  .arrow::after {
+    content: ""; position: absolute; right: 0; top: -2px;
+    border-left: 4px solid #cfdcd4;
+    border-top: 2.5px solid transparent;
+    border-bottom: 2.5px solid transparent;
+  }
+  .float-badge {
+    position: absolute; display: flex; align-items: center; gap: 7px;
+    background: #fff; color: var(--ink); border-radius: 10px;
+    padding: 9px 12px; font-size: 11.5px; font-weight: 600;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  }
+  .float-badge svg { width: 15px; height: 15px; }
+  .badge-one { top: 12%; right: -26px; animation: float 7s ease-in-out infinite; }
+  .badge-two { bottom: 6%; left: -30px; animation: float 8s ease-in-out infinite .8s; }
+  .badge-one svg { color: #2f7a58; }
+  .badge-one em { font-style: normal; color: var(--muted); font-weight: 500; }
+  .badge-two svg { color: #8a5c14; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+  /* ---------- Proof strip ---------- */
+  .proof { border-bottom: 1px solid var(--line); background: #fff; }
+  .proof-inner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px;
+    padding: 22px 0; font-size: 13px; color: var(--muted);
+  }
+  .proof-inner strong { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+  .proof-inner .sep { width: 1px; height: 16px; background: var(--line); }
+  .proof-inner b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 96px 0; }
+  .section.tint { background: var(--mint-soft); }
+  .section-head { max-width: 720px; margin-bottom: 52px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--forest); margin-bottom: 16px;
+  }
+  .kicker::before { content: ""; width: 22px; height: 1.5px; background: var(--pollen); }
+  .section-head.center .kicker::after { content: ""; width: 22px; height: 1.5px; background: var(--pollen); }
+  .section-head h2 { font-size: clamp(28px, 3.1vw, 40px); letter-spacing: -.025em; }
+  .section-head p { margin-top: 16px; font-size: 16.5px; line-height: 1.75; color: var(--ink-soft); }
+
+  /* ---------- Cards ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature-card {
+    position: relative; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 26px 24px 24px;
+    box-shadow: var(--shadow-card); overflow: hidden;
+    transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+  }
+  .feature-card::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--forest), var(--pollen));
+    transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--line-strong); }
+  .feature-card:hover::after { transform: scaleX(1); }
+  .icon-tile {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: var(--mint-soft); color: var(--forest);
+    display: grid; place-items: center; margin-bottom: 18px;
+    border: 1px solid #e3efe7;
+  }
+  .icon-tile svg { width: 21px; height: 21px; }
+  .feature-card:nth-child(2) .icon-tile { background: var(--pollen-pale, #fbf3e5); color: #8a5c14; border-color: #f2e3c6; }
+  .feature-card:nth-child(3) .icon-tile { background: #f0eef9; color: #5b528f; border-color: #e5e1f3; }
+  .feature-card:nth-child(5) .icon-tile { background: var(--pollen-pale, #fbf3e5); color: #8a5c14; border-color: #f2e3c6; }
+  .feature-card h3 { font-size: 18px; margin-bottom: 9px; }
+  .feature-card p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.7; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .card-tags span {
+    font-size: 11.5px; color: var(--ink-soft); background: #f5f8f5;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+  }
+
+  /* ---------- Process ---------- */
+  .process { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .process::before {
+    content: ""; position: absolute; top: 21px; left: 6%; right: 6%; height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--line-strong) 6%, var(--line-strong) 94%, transparent);
+  }
+  .step { position: relative; }
+  .step-num {
+    position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; margin-bottom: 18px;
+    background: #fff; border: 1.5px solid var(--line-strong);
+    font-size: 13px; font-weight: 700; color: var(--forest);
+    transition: background .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .step:hover .step-num { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .step h3 { font-size: 16px; margin-bottom: 7px; }
+  .step p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.68; }
+  .step .step-tag {
+    display: inline-block; margin-top: 10px; font-size: 11.5px; font-weight: 600;
+    color: var(--forest); background: var(--mint); border-radius: 4px; padding: 2px 7px;
+  }
+
+  /* ---------- Architecture ---------- */
+  .dark-section {
+    position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(760px 440px at 100% 0%, rgba(231, 173, 80, .12), transparent 60%),
+      radial-gradient(700px 420px at 0% 100%, rgba(129, 119, 189, .16), transparent 62%),
+      var(--forest-deep);
+  }
+  .dark-section .section-head h2 { color: #fff; }
+  .dark-section .section-head p { color: rgba(255, 255, 255, .66); }
+  .dark-section .kicker { color: var(--pollen-soft); }
+  .arch { display: grid; gap: 10px; }
+  .arch-row {
+    display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 18px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--radius-lg); padding: 15px 20px;
+    transition: background .25s ease, border-color .25s ease;
+  }
+  .arch-row:hover { background: rgba(255, 255, 255, .075); border-color: rgba(255, 255, 255, .2); }
+  .arch-row.core { background: rgba(231, 173, 80, .1); border-color: rgba(231, 173, 80, .32); }
+  .arch-label { font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .48); }
+  .arch-row.core .arch-label { color: var(--pollen-soft); }
+  .arch-items { display: flex; flex-wrap: wrap; gap: 7px; }
+  .arch-items span {
+    font-size: 13px; color: rgba(255, 255, 255, .88);
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 7px; padding: 5px 11px; white-space: nowrap;
+  }
+  .arch-row.core .arch-items span { background: rgba(20, 46, 43, .5); border-color: rgba(231, 173, 80, .28); }
+  .arch-note { margin-top: 26px; font-size: 13px; color: rgba(255, 255, 255, .5); line-height: 1.7; }
+  .arch-note strong { color: rgba(255, 255, 255, .78); font-weight: 600; }
+
+  /* ---------- Portal split ---------- */
+  .split { display: grid; grid-template-columns: .92fr 1.08fr; gap: 64px; align-items: center; }
+  .split .section-head { margin-bottom: 30px; }
+  .check-list { display: grid; gap: 14px; }
+  .check-list li { display: flex; gap: 11px; font-size: 15px; color: var(--ink-soft); line-height: 1.6; }
+  .check-list svg { width: 19px; height: 19px; flex: none; color: var(--forest); margin-top: 2px; }
+  .check-list b { color: var(--ink); font-weight: 600; }
+  .portal {
+    border-radius: 18px; overflow: hidden; background: #fff;
+    border: 1px solid var(--line); box-shadow: var(--shadow-lift);
+  }
+  .portal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 18px; border-bottom: 1px solid var(--line); background: #fcfdfb;
+  }
+  .portal-brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--forest); }
+  .portal-brand .mark { width: 20px; height: 20px; border-radius: 6px; background: var(--forest); display: grid; place-items: center; }
+  .portal-brand .mark::after { content: ""; width: 8px; height: 8px; background: var(--pollen); border-radius: 2px; }
+  .avatar { width: 27px; height: 27px; border-radius: 50%; background: var(--mint); color: var(--forest); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+  .portal-body { padding: 24px 22px 22px; background: linear-gradient(180deg, #fbfdfb, #fff 55%); }
+  .portal-greet { font-size: 19px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 5px; }
+  .portal-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+  .chat-input {
+    display: flex; align-items: center; gap: 8px; background: #fff;
+    border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 10px 9px 13px;
+    font-size: 12.5px; color: #93a19b; box-shadow: 0 2px 8px rgba(20, 46, 43, .04);
+  }
+  .chat-input .send {
+    margin-left: auto; background: var(--forest); color: #fff; border-radius: 6px;
+    font-size: 10.5px; font-weight: 600; padding: 5px 10px; white-space: nowrap;
+  }
+  .app-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 20px; }
+  .app-chips span {
+    font-size: 11px; color: var(--ink-soft); background: var(--mint-soft);
+    border: 1px solid #e3efe7; border-radius: 999px; padding: 4px 10px;
+  }
+  .portal-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .portal-card {
+    border: 1px solid var(--line); border-radius: 9px; padding: 11px 10px;
+    background: #fff;
+  }
+  .portal-card .pc-ico { width: 22px; height: 22px; border-radius: 6px; background: var(--mint); margin-bottom: 8px; }
+  .portal-card:nth-child(2) .pc-ico { background: var(--pollen-soft); }
+  .portal-card:nth-child(3) .pc-ico { background: #e8e5f6; }
+  .portal-card b { display: block; font-size: 11px; font-weight: 600; }
+  .portal-card small { font-size: 9.5px; color: var(--muted); }
+  .portal-msg { display: flex; gap: 8px; margin-top: 16px; }
+  .portal-msg .avatar { width: 22px; height: 22px; font-size: 8.5px; flex: none; }
+  .bubble {
+    background: var(--mint-soft); border: 1px solid #e3efe7; border-radius: 3px 10px 10px 10px;
+    padding: 8px 11px; font-size: 11px; color: var(--ink-soft); line-height: 1.6;
+  }
+  .bubble b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Governance ---------- */
+  .gov-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .gov-card {
+    display: flex; gap: 18px; background: #fff; border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-card);
+  }
+  .gov-card .icon-tile { margin: 0; flex: none; width: 40px; height: 40px; border-radius: 10px; }
+  .gov-card h3 { font-size: 16.5px; margin-bottom: 7px; }
+  .gov-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+  .tech-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 34px; }
+  .tech-row span {
+    font-size: 12.5px; color: var(--ink-soft); background: #fff;
+    border: 1px solid var(--line); border-radius: var(--radius-md); padding: 7px 13px;
+    box-shadow: 0 1px 2px rgba(24, 59, 53, .04);
+  }
+  .tech-row span i { font-style: normal; color: var(--muted); }
+
+  /* ---------- Quickstart ---------- */
+  .quick { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
+  .quick .section-head { margin-bottom: 26px; }
+  .mini-list { display: grid; gap: 12px; margin-top: 22px; }
+  .mini-list li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+  .mini-list .mono-tag {
+    font-family: var(--mono); font-size: 11.5px; color: var(--forest);
+    background: var(--mint); border-radius: 5px; padding: 1px 6px; height: fit-content; white-space: nowrap;
+  }
+  .code-card {
+    border-radius: 14px; overflow: hidden; background: #10231f;
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 22px 60px rgba(20, 46, 43, .28);
+  }
+  .code-top { display: flex; align-items: center; gap: 8px; padding: 11px 15px; background: #0c1c19; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+  .code-top .filename { font-family: var(--mono); font-size: 11.5px; color: rgba(255, 255, 255, .45); }
+  .copy-btn {
+    margin-left: auto; font-size: 11.5px; color: rgba(255, 255, 255, .7);
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 5px; padding: 4px 9px; cursor: pointer; transition: background .2s ease;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, .14); }
+  .code-card pre { margin: 0; padding: 20px 20px 22px; overflow-x: auto; }
+  .code-card code {
+    font-family: var(--mono); font-size: 13px; line-height: 2;
+    color: #d8e8df; white-space: pre;
+  }
+  .code-card .c { color: #6d8a80; }
+  .code-card .k { color: var(--pollen-soft); }
+  .code-urls { border-top: 1px solid rgba(255, 255, 255, .08); padding: 13px 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 11.5px; color: rgba(255, 255, 255, .5); }
+  .code-urls b { color: rgba(255, 255, 255, .8); font-family: var(--mono); font-weight: 400; }
+
+  /* ---------- License ---------- */
+  .license-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .license-card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 28px; box-shadow: var(--shadow-card);
+  }
+  .license-card.highlight { border-color: rgba(231, 173, 80, .55); background: linear-gradient(180deg, #fffdf8, #fff); }
+  .license-card h3 { font-size: 18px; margin-bottom: 4px; }
+  .license-badge {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    border-radius: 999px; padding: 3px 10px; margin-bottom: 14px;
+  }
+  .license-card:first-child .license-badge { background: var(--mint); color: var(--forest); }
+  .license-card.highlight .license-badge { background: var(--pollen-soft); color: #8a5c14; }
+  .license-card ul { display: grid; gap: 10px; margin-top: 14px; }
+  .license-card li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-soft); line-height: 1.65; }
+  .license-card li svg { width: 17px; height: 17px; flex: none; margin-top: 2px; color: var(--forest); }
+  .license-card.highlight li svg { color: #b37c22; }
+  .license-note { margin-top: 22px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .license-note a { color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- CTA ---------- */
+  .cta-section { padding: 0 0 96px; }
+  .cta-card {
+    position: relative; overflow: hidden; border-radius: 22px;
+    background:
+      radial-gradient(560px 320px at 88% -20%, rgba(231, 173, 80, .22), transparent 62%),
+      radial-gradient(520px 300px at 0% 120%, rgba(129, 119, 189, .2), transparent 62%),
+      var(--forest);
+    color: #fff; padding: 64px 56px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px;
+  }
+  .cta-card::before {
+    content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cpath d='M15 1 30 9.5v17L15 35 0 26.5v-17Z' fill='none' stroke='%23ffffff' stroke-opacity='.16'/%3E%3C/svg%3E");
+    background-size: 60px 52px; opacity: .7; pointer-events: none;
+  }
+  .cta-card h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.025em; max-width: 560px; }
+  .cta-card p { margin-top: 12px; font-size: 15px; color: rgba(255, 255, 255, .66); max-width: 520px; }
+  .cta-card p.cta-contact { margin-top: 10px; font-size: 14px; }
+  .cta-card p.cta-contact a {
+    color: var(--pollen-soft); text-decoration: none;
+    border-bottom: 1px solid rgba(231, 173, 80, .45); padding-bottom: 1px;
+  }
+  .cta-card p.cta-contact a:hover { color: #fff; border-bottom-color: #fff; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; position: relative; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { background: var(--forest-deep); color: rgba(255, 255, 255, .6); padding: 58px 0 30px; }
+  .footer-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  .footer-brand .brand { color: #fff; }
+  .footer-brand p { margin-top: 14px; font-size: 13px; line-height: 1.75; max-width: 300px; }
+  .footer-contact {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 16px; font-size: 13.5px; color: rgba(255, 255, 255, .82);
+    text-decoration: none; transition: color .2s ease;
+  }
+  .footer-contact svg { width: 16px; height: 16px; flex: none; color: var(--pollen); }
+  .footer-contact:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .footer-col h4 { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .42); margin-bottom: 15px; font-weight: 600; }
+  .footer-col ul { display: grid; gap: 10px; }
+  .footer-col a { font-size: 13.5px; color: rgba(255, 255, 255, .68); text-decoration: none; transition: color .2s ease; }
+  .footer-col a:hover { color: #fff; }
+  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; font-size: 12px; color: rgba(255, 255, 255, .38); }
+  .footer-bottom a { color: rgba(255, 255, 255, .6); text-decoration: none; }
+  .footer-bottom a:hover { color: #fff; }
+
+  /* ---------- Reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s cubic-bezier(.22, .61, .36, 1), transform .7s cubic-bezier(.22, .61, .36, 1); transition-delay: var(--d, 0ms); }
+  .reveal.in { opacity: 1; transform: none; }
+  .no-js .reveal { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 52px; padding: 68px 0 76px; }
+    .hero-lede { max-width: 620px; }
+    .console { transform: none; }
+    .float-badge { display: none; }
+    .split { grid-template-columns: 1fr; gap: 40px; }
+    .quick { grid-template-columns: 1fr; gap: 36px; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+    .process { grid-template-columns: repeat(3, 1fr); gap: 28px 18px; }
+    .process::before { display: none; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-actions .btn { display: none; }
+    .menu-toggle { display: inline-flex; }
+    .nav-inner { gap: 12px; }
+    .nav-actions { margin-left: auto; }
+    .section { padding: 72px 0; }
+    .cta-card { padding: 48px 34px; }
+  }
+
+  @media (max-width: 720px) {
+    .container { padding: 0 18px; }
+    .nav-inner { padding: 11px 18px; }
+    .hero h1 { font-size: clamp(34px, 9vw, 44px); }
+    .hero-lede { font-size: 15.5px; }
+    .hero-cta .btn { flex: 1 1 auto; }
+    .proof-inner { gap: 10px 18px; font-size: 12px; }
+    .proof-inner .sep { display: none; }
+    .section-head { margin-bottom: 36px; }
+    .section-head p { font-size: 15px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .process { grid-template-columns: 1fr 1fr; }
+    .arch-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
+    .arch-items span { font-size: 12px; }
+    .gov-grid { grid-template-columns: 1fr; }
+    .license-grid { grid-template-columns: 1fr; }
+    .portal-body { padding: 20px 16px; }
+    .portal-cards { grid-template-columns: 1fr 1fr; }
+    .cta-card { padding: 40px 26px; }
+    .cta-actions { width: 100%; }
+    .cta-actions .btn { flex: 1 1 auto; }
+    .footer-top { grid-template-columns: 1fr; gap: 26px; }
+    .footer-bottom { flex-direction: column; }
+  }
+
+  @media (max-width: 460px) {
+    .console-body { grid-template-columns: 1fr; }
+    .console-side { display: none; }
+    .pipeline .node { font-size: 7px; padding: 3px 4px; }
+    .process { grid-template-columns: 1fr; }
+    .step { display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+    .step-num { margin-bottom: 0; }
+    .step .step-body { grid-column: 2; }
+    .portal-cards { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body class="no-js">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-nav" id="siteNav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="BeeWork 首页">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2.5 35.5 11.5v17L20 37.5 4.5 28.5v-17Z" fill="#183b35"/>
+        <path d="M20 8.6 29.6 14.2v10.6L20 30.4 10.4 24.8V14.2Z" fill="none" stroke="#dceee5" stroke-width="1.3" opacity=".55"/>
+        <path d="M20 13.2 25.3 16.2v6L20 25.2 14.7 22.2v-6Z" fill="#e7ad50"/>
+      </svg>
+      BeeWork
+    </a>
+    <nav aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="#capabilities">产品能力</a></li>
+        <li><a href="#how">工作原理</a></li>
+        <li><a href="#architecture">技术架构</a></li>
+        <li><a href="#portal">AI 门户</a></li>
+        <li><a href="#quickstart">快速开始</a></li>
+        <li><a href="#license">开源许可</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="语言">
+        <button type="button" class="lang-btn" data-lang-btn="zh" aria-pressed="true" lang="zh-CN">中</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+      <a class="btn btn-sm btn-dark" href="https://github.com/zhip85/Beework" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.5 4.6 18.5 5 18.5 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"/></svg>
+        GitHub
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="打开导航菜单">
+        <span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#capabilities">产品能力</a>
+    <a href="#how">工作原理</a>
+    <a href="#architecture">技术架构</a>
+    <a href="#portal">AI 门户</a>
+    <a href="#quickstart">快速开始</a>
+    <a href="#license">开源许可</a>
+    <a href="https://github.com/zhip85/Beework" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top"></span>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>企业级 · 多租户 · 源码可用</span>
+          <h1>把企业的 AI 能力，<br><span class="accent">安全地构建、发布与运营</span></h1>
+          <p class="hero-lede">
+            BeeWork 是一个面向企业的多租户 AI 智能体平台。在同一控制台里创建智能体与流程、挂载知识与能力、完成安全与术语编排，经审批发布到网站、H5 和开放 API，并持续运营与治理。
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://github.com/zhip85/Beework" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.5 4.6 18.5 5 18.5 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"/></svg>
+              在 GitHub 查看源码
+            </a>
+            <a class="btn btn-ghost-light" href="#quickstart">快速开始</a>
+          </div>
+          <div class="hero-tags">
+            <span>智能体</span>
+            <span>流程画布</span>
+            <span>知识库</span>
+            <span>能力中心</span>
+            <span>渠道发布</span>
+            <span>AI 员工门户</span>
+          </div>
+          <p class="hero-note">核心产品闭环已可运行；功能与进度以仓库任务看板与开发进度为准。</p>
+        </div>
+
+        <div class="console-wrap" aria-hidden="true">
+          <div class="console">
+            <div class="console-top">
+              <div class="console-dots"><i></i><i></i><i></i></div>
+              <div class="console-url">beework.local / 智能体工作台</div>
+            </div>
+            <div class="console-body">
+              <aside class="console-side">
+                <div class="side-brand"><i></i>BeeWork</div>
+                <div class="side-item"><span class="sq"></span>工作台</div>
+                <div class="side-item active"><span class="sq"></span>智能体</div>
+                <div class="side-item"><span class="sq"></span>知识库</div>
+                <div class="side-item"><span class="sq"></span>流程画布</div>
+                <div class="side-item"><span class="sq"></span>能力</div>
+                <div class="side-item"><span class="sq"></span>渠道</div>
+                <div class="side-item"><span class="sq"></span>运营</div>
+              </aside>
+              <div class="console-main">
+                <div class="console-head">
+                  <div class="console-title">智能体</div>
+                  <div class="mini-btn">+ 新建</div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat"><b>128</b><span>在线智能体</span></div>
+                  <div class="stat"><b>4,286</b><span>今日会话</span></div>
+                  <div class="stat"><b>94%</b><span>回答满意度</span></div>
+                </div>
+                <div class="agent-list">
+                  <div class="agent-row">
+                    <div class="agent-ico">A</div>
+                    <div><div class="agent-name">客户成功助手</div><div class="agent-sub">Agent · 已发布</div></div>
+                    <span class="pill">运行中</span>
+                  </div>
+                  <div class="agent-row">
+                    <div class="agent-ico">C</div>
+                    <div><div class="agent-name">合同审阅流程</div><div class="agent-sub">Chatflow · 审批中</div></div>
+                    <span class="pill warn">待审批</span>
+                  </div>
+                  <div class="agent-row">
+                    <div class="agent-ico">W</div>
+                    <div><div class="agent-name">周报数据汇总</div><div class="agent-sub">Workflow · 已发布</div></div>
+                    <span class="pill">运行中</span>
+                  </div>
+                </div>
+                <div class="pipeline">
+                  <span class="node done">创建</span>
+                  <span class="arrow"></span>
+                  <span class="node done">编排</span>
+                  <span class="arrow"></span>
+                  <span class="node done">测试</span>
+                  <span class="arrow"></span>
+                  <span class="node current">审批</span>
+                  <span class="arrow"></span>
+                  <span class="node">发布</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-badge badge-one">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            审批已通过 <em>· 版本 V12</em>
+          </div>
+          <div class="float-badge badge-two">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            PII 已脱敏后进入模型
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof strip -->
+  <div class="proof">
+    <div class="container">
+      <div class="proof-inner">
+        <strong>平台形态</strong>
+        <span><b>租户控制台</b> · 构建与治理</span>
+        <span class="sep"></span>
+        <span><b>AI 员工门户</b> · 全员使用</span>
+        <span class="sep"></span>
+        <span><b>平台运营后台</b> · SaaS 运营</span>
+        <span class="sep"></span>
+        <span>基于 <b>LiteLLM</b> · <b>Dify</b> · <b>Langfuse</b> · <b>LangGraph</b> 构建</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capabilities -->
+  <section class="section" id="capabilities">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">产品能力</span>
+        <h2>从智能体构建，到企业级治理的一体化平台</h2>
+        <p>构建、知识、能力、渠道、运营与平台管理放在同一套控制面中，减少工具割裂，让 AI 能力真正进入业务流程。</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="feature-card reveal">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"/></svg>
+          </div>
+          <h3>智能体与流程画布</h3>
+          <p>Agent、Chatflow、Workflow 共享统一工作台。节点画布、调试预览、试运行与版本管理，覆盖从简单指令到复杂流程的构建需求。</p>
+          <div class="card-tags"><span>Agent</span><span>Chatflow</span><span>Workflow</span><span>版本回滚</span></div>
+        </article>
+
+        <article class="feature-card reveal" style="--d:60ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <h3>知识与能力中心</h3>
+          <p>知识库、FAQ、文档解析与回答引用；Skill、MCP、API 插件与外部流程连接统一挂载，按需绑定到智能体。</p>
+          <div class="card-tags"><span>知识库</span><span>FAQ</span><span>Skill</span><span>MCP</span><span>API 插件</span></div>
+        </article>
+
+        <article class="feature-card reveal" style="--d:120ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+          </div>
+          <h3>渠道与体验</h3>
+          <p>网站挂件、H5 与开放 API 统一发布。平台、租户、智能体、渠道四级体验继承，配合组件库与体验编辑器保持一致。</p>
+          <div class="card-tags"><span>网站挂件</span><span>H5</span><span>开放 API</span><span>体验继承</span></div>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          </div>
+          <h3>编排与治理</h3>
+          <p>请求进入模型前执行安全基线、PII 识别与脱敏、术语表与问题改写、长期记忆，以及 L2 意图判断与 L3 规划。</p>
+          <div class="card-tags"><span>PII 脱敏</span><span>术语表</span><span>长期记忆</span><span>意图路由</span></div>
+        </article>
+
+        <article class="feature-card reveal" style="--d:60ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>运营与追踪</h3>
+          <p>实时会话、会话详情、反馈与质量分，配合 Langfuse 调用追踪，把回答质量与运行成本放进同一视图。</p>
+          <div class="card-tags"><span>实时会话</span><span>反馈质量分</span><span>调用追踪</span><span>用量统计</span></div>
+        </article>
+
+        <article class="feature-card reveal" style="--d:120ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </div>
+          <h3>平台运营后台</h3>
+          <p>租户创建与生命周期（含双人复核）、套餐权益与配额、模型目录与 LiteLLM 同步、平台级安全基线与审计。</p>
+          <div class="card-tags"><span>多租户</span><span>套餐配额</span><span>模型目录</span><span>平台审计</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section tint" id="how">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="kicker">工作原理</span>
+        <h2>从一句指令，到一次受控的企业级发布</h2>
+        <p>五个阶段构成完整闭环，每一步都有对应的测试、审批与可追溯记录。</p>
+      </div>
+      <div class="process">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h3>创建</h3>
+            <p>选择 Agent、Chatflow 或 Workflow，用向导定义身份、指令与边界。</p>
+            <span class="step-tag">创建向导</span>
+          </div>
+        </div>
+        <div class="step reveal" style="--d:80ms">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h3>编排</h3>
+            <p>挂载知识库与能力，编排安全、术语、记忆与意图路由。</p>
+            <span class="step-tag">四级体验继承</span>
+          </div>
+        </div>
+        <div class="step reveal" style="--d:160ms">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h3>测试</h3>
+            <p>测试台与测试用例、调试预览与试运行，确认回答与引用。</p>
+            <span class="step-tag">测试台</span>
+          </div>
+        </div>
+        <div class="step reveal" style="--d:240ms">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h3>发布</h3>
+            <p>审批驱动的发布，不可变版本、版本对比与一键回滚。</p>
+            <span class="step-tag">审批发布</span>
+          </div>
+        </div>
+        <div class="step reveal" style="--d:320ms">
+          <div class="step-num">05</div>
+          <div class="step-body">
+            <h3>运营</h3>
+            <p>分发到渠道与员工门户，持续观察会话、反馈、用量与追踪。</p>
+            <span class="step-tag">持续治理</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section class="section dark-section" id="architecture">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">技术架构</span>
+        <h2>自研控制面，开放引擎协作</h2>
+        <p>BeeWork 自研控制面与 LangGraph 运行时；模型网关、知识引擎与调用追踪使用成熟开源产品的官方镜像或云服务，平台只调用它们的 HTTP API。</p>
+      </div>
+
+      <div class="arch reveal">
+        <div class="arch-row">
+          <div class="arch-label">体验层</div>
+          <div class="arch-items"><span>租户控制台</span><span>AI 员工门户</span><span>平台运营后台</span><span>网站挂件 / H5</span></div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-label">渠道与开放接口</div>
+          <div class="arch-items"><span>网站挂件</span><span>H5</span><span>开放 API /v1</span><span>事件 Webhook</span></div>
+        </div>
+        <div class="arch-row core">
+          <div class="arch-label">智能体控制面</div>
+          <div class="arch-items"><span>智能体</span><span>流程画布</span><span>知识库</span><span>能力中心</span><span>版本与发布</span><span>权限与审计</span></div>
+        </div>
+        <div class="arch-row core">
+          <div class="arch-label">编排 OC</div>
+          <div class="arch-items"><span>安全基线</span><span>PII 识别</span><span>术语与改写</span><span>长期记忆</span><span>L2 / L3 路由规划</span></div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-label">运行时</div>
+          <div class="arch-items"><span>LangGraph 运行时</span><span>受控工具执行器</span><span>超时 / 重试 / 熔断</span><span>后台任务 Worker</span></div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-label">第三方引擎</div>
+          <div class="arch-items"><span>LiteLLM 模型网关</span><span>Dify 知识引擎</span><span>Langfuse 追踪</span><span>RAGFlow（可选）</span></div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-label">基础设施</div>
+          <div class="arch-items"><span>PostgreSQL</span><span>Valkey</span><span>对象存储</span><span>KMS 信封加密</span><span>Prometheus / Grafana</span></div>
+        </div>
+      </div>
+
+      <p class="arch-note reveal">
+        <strong>边界清晰：</strong>模型调用只经 LiteLLM，知识检索只经知识引擎，调用追踪只经 Langfuse；BeeWork 不重建这些能力，也不读写它们的内部存储。
+      </p>
+    </div>
+  </section>
+
+  <!-- AI Portal -->
+  <section class="section" id="portal">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <div class="section-head">
+            <span class="kicker">AI 员工门户</span>
+            <h2>让每位员工，都有一个 AI 工作入口</h2>
+            <p>管理员把已发布的智能体、Chatflow 与 Workflow 上架为门户应用，配置品牌、导航与可见范围；员工在统一入口里对话、发起项目、发现 AI 应用。</p>
+          </div>
+          <ul class="check-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span><b>应用上架与下架：</b>管理员决定哪些资源进入门户，以及谁能看到。</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span><b>席位与成员分配：</b>门户席位独立于控制台席位，按合同授予、按成员分配。</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span><b>使用分析与治理：</b>查看使用情况，并把品牌、导航和会话能力做成可配置策略。</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span><b>响应式体验：</b>桌面与移动端一致可用，个人中心从账号菜单进入。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="portal reveal" style="--d:100ms" aria-hidden="true">
+          <div class="portal-head">
+            <div class="portal-brand"><span class="mark"></span>员工 AI 门户</div>
+            <div class="avatar">ZH</div>
+          </div>
+          <div class="portal-body">
+            <div class="portal-greet">你好，今天想用 AI 完成什么？</div>
+            <div class="portal-sub">从企业已上架的 AI 应用开始，或直接发起一次对话。</div>
+            <div class="chat-input">
+              <span>帮我整理本周销售会议的要点…</span>
+              <span class="send">发送</span>
+            </div>
+            <div class="app-chips">
+              <span>会议纪要</span><span>合同审阅</span><span>销售分析</span><span>知识问答</span>
+            </div>
+            <div class="portal-cards">
+              <div class="portal-card"><div class="pc-ico"></div><b>合同审阅</b><small>Workflow</small></div>
+              <div class="portal-card"><div class="pc-ico"></div><b>客户助手</b><small>Agent</small></div>
+              <div class="portal-card"><div class="pc-ico"></div><b>周报生成</b><small>Chatflow</small></div>
+            </div>
+            <div class="portal-msg">
+              <div class="avatar">AI</div>
+              <div class="bubble">已为你汇总 3 个项目的本周进展，并标注了 <b>2 处待确认风险</b>。需要我生成周报草稿吗？</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Governance -->
+  <section class="section tint" id="governance">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">安全与治理</span>
+        <h2>企业级治理，写进产品底座</h2>
+        <p>多租户隔离、服务端权限、审计与密钥管理不是附加项，而是每个写操作的默认要求。</p>
+      </div>
+
+      <div class="gov-grid">
+        <div class="gov-card reveal">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          </div>
+          <div>
+            <h3>租户隔离与服务端权限</h3>
+            <p>组织、角色与成员由数据库复合外键约束，不会跨租户；每个接口在服务端校验有效权限，前端导航隐藏不能替代鉴权。</p>
+          </div>
+        </div>
+
+        <div class="gov-card reveal" style="--d:60ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3>PII 与安全基线</h3>
+            <p>请求进入模型前执行识别、脱敏与平台 / 租户策略；上传文件可接入病毒扫描，把风险挡在运行时之外。</p>
+          </div>
+        </div>
+
+        <div class="gov-card reveal">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h3>审计与合规能力</h3>
+            <p>SHA-256 哈希链审计日志与导出，登录失败锁定、会话超时与 MFA；保留期清理每日执行，可手动触发。</p>
+          </div>
+        </div>
+
+        <div class="gov-card reveal" style="--d:60ms">
+          <div class="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2 9 14"/><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-9-9"/></svg>
+          </div>
+          <div>
+            <h3>密钥、数据与可观测</h3>
+            <p>KMS 信封加密与密钥轮换、对象存储适配、备份与恢复；Prometheus 与 Grafana 提供平台级指标与告警基础。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-row reveal">
+        <span>React + TypeScript</span>
+        <span>FastAPI</span>
+        <span>PostgreSQL</span>
+        <span>LangGraph</span>
+        <span>LiteLLM</span>
+        <span>Dify</span>
+        <span>Langfuse</span>
+        <span>Valkey</span>
+        <span>Docker Compose</span>
+        <span>Prometheus / Grafana</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quickstart -->
+  <section class="section" id="quickstart">
+    <div class="container">
+      <div class="quick">
+        <div class="reveal">
+          <div class="section-head">
+            <span class="kicker">快速开始</span>
+            <h2>本机拉起一套完整环境</h2>
+            <p>需要 Docker Desktop 与 Docker Compose v2。默认启动前端、API、Worker、PostgreSQL、Valkey、LiteLLM 与本地邮件服务。</p>
+          </div>
+          <ul class="mini-list">
+            <li><span class="mono-tag">.env</span><span>从示例复制配置，默认密码仅用于本地开发。</span></li>
+            <li><span class="mono-tag">5173</span><span>前端工作台，AI 员工门户位于 <b>/portal</b>。</span></li>
+            <li><span class="mono-tag">8000</span><span>后端 API 文档（OpenAPI）与健康检查。</span></li>
+            <li><span class="mono-tag">8025</span><span>Mailpit，本地接收邀请等邮件。</span></li>
+          </ul>
+        </div>
+
+        <div class="code-card reveal" style="--d:100ms">
+          <div class="code-top">
+            <span class="filename">terminal</span>
+            <button class="copy-btn" id="copyBtn" type="button">复制</button>
+          </div>
+          <pre><code id="codeBlock"><span class="c"># 获取源码</span>
+git clone <span class="k">https://github.com/zhip85/Beework.git</span>
+cd Beework
+
+<span class="c"># 准备本地配置</span>
+cp .env.example .env
+
+<span class="c"># 启动全部服务</span>
+docker compose up --build -d
+docker compose ps</code></pre>
+          <div class="code-urls">
+            <span>前端 <b>localhost:5173</b></span>
+            <span>API <b>localhost:8000/docs</b></span>
+            <span>Mailpit <b>localhost:8025</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- License -->
+  <section class="section tint" id="license">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">开源许可</span>
+        <h2>源码可用，按需商用</h2>
+        <p>BeeWork 以 Apache License 2.0 为基础，附加三条条件发布，属于源码可用（source-available）许可。</p>
+      </div>
+
+      <div class="license-grid">
+        <div class="license-card reveal">
+          <span class="license-badge">免费使用</span>
+          <h3>自用、学习与交付</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>个人学习与研究</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>企业或集团内部使用</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>集成商为每个客户独立部署，并保留 BeeWork 标识</span></li>
+          </ul>
+        </div>
+
+        <div class="license-card highlight reveal" style="--d:80ms">
+          <span class="license-badge">需要商业授权</span>
+          <h3>多租户运营与平台组件</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>用同一套部署向本企业以外的多个客户提供服务</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>去除或替换 BeeWork 标识与版权信息</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>使用平台版组件（租户开通、套餐、配额与计费）</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="license-note reveal">
+        商业授权联系：<a href="mailto:zhip85@gmail.com">zhip85@gmail.com</a> · 详见仓库 <a href="https://github.com/zhip85/Beework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a> 与 <a href="https://github.com/zhip85/Beework/blob/main/COMMERCIAL.md" target="_blank" rel="noopener noreferrer">商业授权说明</a>。对外请按“BeeWork Open Source License 发布”表述。
+      </p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div>
+          <h2>开放源码，等你一起构建企业 AI 的基础设施</h2>
+          <p>查看代码、任务看板与开发进度，从本地环境开始体验完整闭环。</p>
+          <p class="cta-contact">合作与咨询：<a href="mailto:zhip85@gmail.com">zhip85@gmail.com</a></p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://github.com/zhip85/Beework" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.5 4.6 18.5 5 18.5 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"/></svg>
+            前往 GitHub
+          </a>
+          <a class="btn btn-ghost-light" href="#quickstart">查看快速开始</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 2.5 35.5 11.5v17L20 37.5 4.5 28.5v-17Z" fill="#dceee5"/>
+            <path d="M20 12.6 25.6 15.8v6.4L20 25.4 14.4 22.2v-6.4Z" fill="#e7ad50"/>
+          </svg>
+          BeeWork
+        </a>
+        <p>面向企业的多租户 AI 智能体平台。构建、编排、发布并运营企业 AI 能力。</p>
+        <a class="footer-contact" href="mailto:zhip85@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+          zhip85@gmail.com
+        </a>
+      </div>
+      <div class="footer-col">
+        <h4>产品</h4>
+        <ul>
+          <li><a href="#capabilities">产品能力</a></li>
+          <li><a href="#how">工作原理</a></li>
+          <li><a href="#architecture">技术架构</a></li>
+          <li><a href="#portal">AI 员工门户</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>文档</h4>
+        <ul>
+          <li><a href="https://github.com/zhip85/Beework#readme" target="_blank" rel="noopener noreferrer">README</a></li>
+          <li><a href="https://github.com/zhip85/Beework/blob/main/docs/tasks/README.md" target="_blank" rel="noopener noreferrer">任务看板</a></li>
+          <li><a href="https://github.com/zhip85/Beework/blob/main/docs/development-status.md" target="_blank" rel="noopener noreferrer">开发进度</a></li>
+          <li><a href="https://github.com/zhip85/Beework/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">工程规范</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>项目</h4>
+        <ul>
+          <li><a href="https://github.com/zhip85/Beework" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></li>
+          <li><a href="https://github.com/zhip85/Beework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">开源许可</a></li>
+          <li><a href="https://github.com/zhip85/Beework/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">参与贡献</a></li>
+          <li><a href="mailto:zhip85@gmail.com">商业授权联系</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Copyright © 2026 李智 (Li Zhi) · BeeWork Open Source License</span>
+      <span>本页为 BeeWork 项目介绍站点，功能与进度以仓库为准。</span>
+    </div>
+  </div>
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+  document.body.classList.remove('no-js');
+
+  // Sticky nav state
+  var nav = document.getElementById('siteNav');
+  var onScroll = function () {
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile menu
+  var toggle = document.getElementById('menuToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+  toggle.addEventListener('click', function () {
+    var open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    toggle.setAttribute('aria-label', window.beeworkI18n.t(open ? '打开导航菜单' : '关闭导航菜单'));
+    mobileMenu.classList.toggle('open', !open);
+  });
+  mobileMenu.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', window.beeworkI18n.t('打开导航菜单'));
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  // Reveal on scroll
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Copy quickstart commands
+  var copyBtn = document.getElementById('copyBtn');
+  var codeBlock = document.getElementById('codeBlock');
+  copyBtn.addEventListener('click', function () {
+    var t = window.beeworkI18n ? window.beeworkI18n.t : function (s) { return s; };
+    var text = [
+      t('# 获取源码'),
+      'git clone https://github.com/zhip85/Beework.git',
+      'cd Beework',
+      '',
+      t('# 准备本地配置'),
+      'cp .env.example .env',
+      '',
+      t('# 启动全部服务'),
+      'docker compose up --build -d',
+      'docker compose ps'
+    ].join('\n');
+    var done = function () {
+      copyBtn.setAttribute('data-copied', '1');
+      copyBtn.textContent = t('已复制');
+      setTimeout(function () {
+        copyBtn.removeAttribute('data-copied');
+        copyBtn.textContent = t('复制');
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  // Close mobile menu on resize to desktop
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900 && mobileMenu.classList.contains('open')) {
+      mobileMenu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', window.beeworkI18n.t('打开导航菜单'));
+    }
+  });
+</script>
+</body>
+</html>
