@@ -1,4 +1,4 @@
-/* BeeWork project site — bilingual (zh source <-> en) */
+/* ZhiDeck project site — bilingual (zh source <-> en) */
 (function () {
   'use strict';
 
@@ -14,7 +14,7 @@
     "企业级 · 多租户 · 源码可用": "Enterprise · Multi-tenant · Source-available",
     "把企业的 AI 能力，": "Build, publish, and operate",
     "安全地构建、发布与运营": "enterprise AI — securely",
-    "BeeWork 是一个面向企业的多租户 AI 智能体平台。在同一控制台里创建智能体与流程、挂载知识与能力、完成安全与术语编排，经审批发布到网站、H5 和开放 API，并持续运营与治理。": "BeeWork is a multi-tenant AI agent platform for enterprises. Create agents and flows, attach knowledge and capabilities, enforce security and terminology policies, then publish with approval to websites, H5, and open APIs — all from one console, with ongoing operations and governance.",
+    "ZhiDeck 是一个面向企业的多租户 AI 智能体平台。在同一控制台里创建智能体与流程、挂载知识与能力、完成安全与术语编排，经审批发布到网站、H5 和开放 API，并持续运营与治理。": "ZhiDeck is a multi-tenant AI agent platform for enterprises. Create agents and flows, attach knowledge and capabilities, enforce security and terminology policies, then publish with approval to websites, H5, and open APIs — all from one console, with ongoing operations and governance.",
     "在 GitHub 查看源码": "View source on GitHub",
     "智能体": "Agents",
     "流程画布": "Flow canvas",
@@ -23,7 +23,7 @@
     "渠道发布": "Channel publishing",
     "AI 员工门户": "AI employee portal",
     "核心产品闭环已可运行；功能与进度以仓库任务看板与开发进度为准。": "The core product loop is operational; see the repository's task board and development status for current functionality and progress.",
-    "beework.local / 智能体工作台": "beework.local / Agent workspace",
+    "zhideck.local / 智能体工作台": "zhideck.local / Agent workspace",
     "工作台": "Workspace",
     "能力": "Capabilities",
     "渠道": "Channels",
@@ -99,7 +99,7 @@
     "分发到渠道与员工门户，持续观察会话、反馈、用量与追踪。": "Distribute to channels and the employee portal; continuously observe sessions, feedback, usage, and traces.",
     "持续治理": "Continuous governance",
     "自研控制面，开放引擎协作": "An in-house control plane, open engines",
-    "BeeWork 自研控制面与 LangGraph 运行时；模型网关、知识引擎与调用追踪使用成熟开源产品的官方镜像或云服务，平台只调用它们的 HTTP API。": "BeeWork builds its own control plane and LangGraph runtime; the model gateway, knowledge engine, and tracing use official images or cloud services of mature open-source products, accessed only through their HTTP APIs.",
+    "ZhiDeck 自研控制面与 LangGraph 运行时；模型网关、知识引擎与调用追踪使用成熟开源产品的官方镜像或云服务，平台只调用它们的 HTTP API。": "ZhiDeck builds its own control plane and LangGraph runtime; the model gateway, knowledge engine, and tracing use official images or cloud services of mature open-source products, accessed only through their HTTP APIs.",
     "体验层": "Experience",
     "网站挂件 / H5": "Website widget / H5",
     "渠道与开放接口": "Channels and APIs",
@@ -127,7 +127,7 @@
     "对象存储": "Object storage",
     "KMS 信封加密": "KMS envelope encryption",
     "边界清晰：": "Clear boundaries:",
-    "模型调用只经 LiteLLM，知识检索只经知识引擎，调用追踪只经 Langfuse；BeeWork 不重建这些能力，也不读写它们的内部存储。": "Model calls go only through LiteLLM, retrieval only through the knowledge engine, and tracing only through Langfuse; BeeWork neither rebuilds these capabilities nor reads or writes their internal storage.",
+    "模型调用只经 LiteLLM，知识检索只经知识引擎，调用追踪只经 Langfuse；ZhiDeck 不重建这些能力，也不读写它们的内部存储。": "Model calls go only through LiteLLM, retrieval only through the knowledge engine, and tracing only through Langfuse; ZhiDeck neither rebuilds these capabilities nor reads or writes their internal storage.",
     "让每位员工，都有一个 AI 工作入口": "Give every employee an AI entry point for work",
     "管理员把已发布的智能体、Chatflow 与 Workflow 上架为门户应用，配置品牌、导航与可见范围；员工在统一入口里对话、发起项目、发现 AI 应用。": "Admins publish released agents, Chatflows, and Workflows as portal apps, configuring branding, navigation, and visibility; employees chat, start projects, and discover AI apps from one place.",
     "应用上架与下架：": "Publishing and unpublishing:",
@@ -175,23 +175,23 @@
     "# 启动全部服务": "# Start all services",
     "前端": "Frontend",
     "源码可用，按需商用": "Source-available, commercial use on request",
-    "BeeWork 以 Apache License 2.0 为基础，附加三条条件发布，属于源码可用（source-available）许可。": "BeeWork is released under the Apache License 2.0 plus three conditions — a source-available license.",
+    "ZhiDeck 以 Apache License 2.0 为基础，附加三条条件发布，属于源码可用（source-available）许可。": "ZhiDeck is released under the Apache License 2.0 plus three conditions — a source-available license.",
     "免费使用": "Free to use",
     "自用、学习与交付": "Self-use, learning, and delivery",
     "个人学习与研究": "Personal learning and research",
     "企业或集团内部使用": "Internal use by an enterprise or group",
-    "集成商为每个客户独立部署，并保留 BeeWork 标识": "Integrators deploy separately for each customer and keep BeeWork branding",
+    "集成商为每个客户独立部署，并保留 ZhiDeck 标识": "Integrators deploy separately for each customer and keep ZhiDeck branding",
     "需要商业授权": "Commercial license required",
     "多租户运营与平台组件": "Multi-tenant operations and platform components",
     "用同一套部署向本企业以外的多个客户提供服务": "Serving multiple customers outside your organization from one deployment",
-    "去除或替换 BeeWork 标识与版权信息": "Removing or replacing BeeWork branding and copyright notices",
+    "去除或替换 ZhiDeck 标识与版权信息": "Removing or replacing ZhiDeck branding and copyright notices",
     "使用平台版组件（租户开通、套餐、配额与计费）": "Using platform-edition components (tenant provisioning, plans, quotas, and billing)",
     "商业授权联系：": "Commercial licensing:",
     "合作与咨询：": "Partnerships and inquiries: ",
     "· 详见仓库": "· See the repository's",
     "与": "and",
     "商业授权说明": "commercial licensing terms",
-    "。对外请按“BeeWork Open Source License 发布”表述。": ". Describe it externally as \"released under the BeeWork Open Source License\".",
+    "。对外请按“ZhiDeck Open Source License 发布”表述。": ". Describe it externally as \"released under the ZhiDeck Open Source License\".",
     "开放源码，等你一起构建企业 AI 的基础设施": "Open source. Build the infrastructure for enterprise AI with us.",
     "查看代码、任务看板与开发进度，从本地环境开始体验完整闭环。": "Explore the code, task board, and development status, and experience the complete loop locally.",
     "前往 GitHub": "Go to GitHub",
@@ -205,8 +205,8 @@
     "项目": "Project",
     "参与贡献": "Contributing",
     "商业授权联系": "Commercial licensing",
-    "Copyright © 2026 李智 (Li Zhi) · BeeWork Open Source License": "Copyright © 2026 Li Zhi · BeeWork Open Source License",
-    "本页为 BeeWork 项目介绍站点，功能与进度以仓库为准。": "This is the BeeWork project site; functionality and progress follow the repository."
+    "Copyright © 2026 李智 (Li Zhi) · ZhiDeck Open Source License": "Copyright © 2026 Li Zhi · ZhiDeck Open Source License",
+    "本页为 ZhiDeck 项目介绍站点，功能与进度以仓库为准。": "This is the ZhiDeck project site; functionality and progress follow the repository."
   };
 
   var EXTRA = {
@@ -217,20 +217,20 @@
 
   var META = {
     zh: {
-      title: 'BeeWork · 企业级多租户 AI 智能体平台',
-      desc: 'BeeWork 是面向企业的多租户 AI 智能体平台：在同一控制台创建智能体与流程、挂载知识库与能力、完成安全与术语编排，经审批发布到网站、H5 与开放 API，并通过 AI 员工门户让全员使用。',
-      ogTitle: 'BeeWork · 企业级多租户 AI 智能体平台',
+      title: 'ZhiDeck · 企业级多租户 AI 智能体平台',
+      desc: 'ZhiDeck 是面向企业的多租户 AI 智能体平台：在同一控制台创建智能体与流程、挂载知识库与能力、完成安全与术语编排，经审批发布到网站、H5 与开放 API，并通过 AI 员工门户让全员使用。',
+      ogTitle: 'ZhiDeck · 企业级多租户 AI 智能体平台',
       ogDesc: '构建智能体、编排治理、审批发布、运营追踪，一套平台完成企业 AI 能力的全生命周期。'
     },
     en: {
-      title: 'BeeWork · Enterprise Multi-tenant AI Agent Platform',
-      desc: 'BeeWork is a multi-tenant AI agent platform for enterprises. Build agents and flows, attach knowledge and capabilities, enforce security and terminology policies, publish with approval to websites, H5, and open APIs, and let every employee use them through the AI portal.',
-      ogTitle: 'BeeWork · Enterprise Multi-tenant AI Agent Platform',
+      title: 'ZhiDeck · Enterprise Multi-tenant AI Agent Platform',
+      desc: 'ZhiDeck is a multi-tenant AI agent platform for enterprises. Build agents and flows, attach knowledge and capabilities, enforce security and terminology policies, publish with approval to websites, H5, and open APIs, and let every employee use them through the AI portal.',
+      ogTitle: 'ZhiDeck · Enterprise Multi-tenant AI Agent Platform',
       ogDesc: 'Build agents, orchestrate governance, publish with approval, and trace operations — one platform for the full lifecycle of enterprise AI.'
     }
   };
 
-  var STORAGE_KEY = 'beework-site-lang';
+  var STORAGE_KEY = 'zhideck-site-lang';
   var originals = new WeakMap();
   var current = 'zh';
 
@@ -284,7 +284,7 @@
   function syncAria(lang) {
     var isEn = lang === 'en';
     var brand = document.querySelector('.nav-inner .brand');
-    if (brand) brand.setAttribute('aria-label', isEn ? 'BeeWork home' : 'BeeWork 首页');
+    if (brand) brand.setAttribute('aria-label', isEn ? 'ZhiDeck home' : 'ZhiDeck 首页');
     var nav = document.querySelector('.nav-inner nav');
     if (nav) nav.setAttribute('aria-label', isEn ? 'Main navigation' : '主导航');
     var group = document.querySelector('.lang-switch');
@@ -337,7 +337,7 @@
     apply(detectLang());
   }
 
-  window.beeworkI18n = { apply: apply, t: t, getLang: function () { return current; } };
+  window.zhideckI18n = { apply: apply, t: t, getLang: function () { return current; } };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind);
